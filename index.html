@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Solitaire Deluxe - Xếp Bài Kinh Điển</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-classic">
+
+    <div class="game-wrapper">
+        <!-- Thanh điều hướng và HUD trên cùng -->
+        <header class="game-header">
+            <div class="header-branding">
+                <span class="game-icon">♠️</span>
+                <h1 class="game-title">Solitaire Deluxe</h1>
+            </div>
+
+            <!-- Bảng chỉ số HUD: Điểm, Nước đi, Thời gian -->
+            <div class="hud-stats">
+                <div class="hud-item">
+                    <span class="hud-label">Điểm</span>
+                    <span id="scoreVal" class="hud-value">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Nước đi</span>
+                    <span id="movesVal" class="hud-value">0</span>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">Thời gian</span>
+                    <span id="timerVal" class="hud-value">00:00</span>
+                </div>
+            </div>
+
+            <!-- Các nút tùy chọn nhanh -->
+            <div class="header-actions">
+                <select id="drawModeSelect" class="styled-select" title="Chế độ rút bài">
+                    <option value="1">Rút 1 lá (Dễ)</option>
+                    <option value="3">Rút 3 lá (Khó)</option>
+                </select>
+
+                <select id="themeSelect" class="styled-select" title="Đổi màu bàn chơi">
+                    <option value="classic">🟢 Nỉ Xanh Cổ Điển</option>
+                    <option value="dark">🌑 Đêm Huyền Bí</option>
+                    <option value="synthwave">🟣 Synthwave</option>
+                </select>
+
+                <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh">🔊</button>
+            </div>
+        </header>
+
+        <!-- Bàn chơi chính (Game Table) -->
+        <main class="game-table" id="gameTable">
+            <!-- Hàng trên: Chồng nọc (Stock & Waste) và 4 ô đích (Foundations) -->
+            <section class="top-row">
+                <div class="stock-waste-group">
+                    <!-- Chồng bài nọc chưa rút -->
+                    <div id="stockPile" class="pile stock-pile" title="Bấm để rút bài">
+                        <div class="pile-placeholder">🔄</div>
+                    </div>
+                    <!-- Chồng bài đã lật -->
+                    <div id="wastePile" class="pile waste-pile">
+                        <div class="pile-placeholder"></div>
+                    </div>
+                </div>
+
+                <div class="foundations-group">
+                    <!-- 4 Ô đích ♠ ♥ ♦ ♣ -->
+                    <div id="foundation-hearts" class="pile foundation-pile" data-suit="hearts">
+                        <span class="foundation-symbol red">♥</span>
+                    </div>
+                    <div id="foundation-diamonds" class="pile foundation-pile" data-suit="diamonds">
+                        <span class="foundation-symbol red">♦</span>
+                    </div>
+                    <div id="foundation-clubs" class="pile foundation-pile" data-suit="clubs">
+                        <span class="foundation-symbol black">♣</span>
+                    </div>
+                    <div id="foundation-spades" class="pile foundation-pile" data-suit="spades">
+                        <span class="foundation-symbol black">♠</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hàng dưới: 7 Cột bài chính (Tableau) -->
+            <section class="tableau-row" id="tableauRow">
+                <div class="tableau-column" data-col="0"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="1"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="2"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="3"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="4"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="5"><div class="pile-placeholder">K</div></div>
+                <div class="tableau-column" data-col="6"><div class="pile-placeholder">K</div></div>
+            </section>
+        </main>
+
+        <!-- Thanh điều khiển công cụ dưới đáy -->
+        <footer class="game-footer">
+            <div class="footer-buttons">
+                <button id="btnNewGame" class="btn btn-primary">
+                    <span class="btn-icon">✨</span> Ván mới
+                </button>
+                <button id="btnUndo" class="btn btn-secondary" title="Hoàn tác nước đi (Ctrl + Z)">
+                    <span class="btn-icon">↩️</span> Hoàn tác
+                </button>
+                <button id="btnHint" class="btn btn-secondary" title="Gợi ý nước đi (H)">
+                    <span class="btn-icon">💡</span> Gợi ý
+                </button>
+                <button id="btnAutoFinish" class="btn btn-accent hidden" title="Tự động đưa toàn bộ bài về đích khi đã giải xong">
+                    <span class="btn-icon">⚡</span> Thu bài tự động
+                </button>
+            </div>
+            <div class="shortcuts-hint">
+                <span>Nhấp 2 lần hoặc nhấp lá bài để tự động xếp lên đích</span> • 
+                <span>Kéo thả để di chuyển dây bài</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Màn hình chiến thắng (Win Modal) -->
+    <div id="winOverlay" class="win-overlay hidden">
+        <div class="win-card">
+            <div class="win-crown">👑</div>
+            <h2 class="win-title">XUẤT SẮC! BẠN ĐÃ THẮNG</h2>
+            <p class="win-subtitle">Bạn đã giải thành công toàn bộ bàn cờ Solitaire!</p>
+            <div class="win-stats-grid">
+                <div class="win-stat-box">
+                    <span class="stat-num" id="winScore">0</span>
+                    <span class="stat-name">Tổng điểm</span>
+                </div>
+                <div class="win-stat-box">
+                    <span class="stat-num" id="winMoves">0</span>
+                    <span class="stat-name">Nước đi</span>
+                </div>
+                <div class="win-stat-box">
+                    <span class="stat-num" id="winTime">00:00</span>
+                    <span class="stat-name">Thời gian</span>
+                </div>
+            </div>
+            <button id="btnPlayAgain" class="btn btn-primary btn-large">🎉 Chơi ván mới</button>
+        </div>
+        <!-- Canvas cho hiệu ứng bài nảy rơi ăn mừng (Windows Cascade Animation) -->
+        <canvas id="winCanvas" class="win-canvas"></canvas>
+    </div>
+
+    <!-- Nạp các script theo thứ tự phụ thuộc -->
+    <script src="js/config.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/deck.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
